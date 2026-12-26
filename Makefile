@@ -19,6 +19,7 @@ help:
 	@echo "make v2         version 2: features, every experiment, the log table"
 
 setup:
+	@python3 -c 'import sys; sys.exit(sys.version_info < (3, 12) and "Python 3.12 or newer is needed, found " + sys.version.split()[0])'
 	python3 -m venv .venv
 	$(PY) -m pip install --upgrade pip
 	$(PY) -m pip install -r requirements.txt

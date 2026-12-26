@@ -1,12 +1,15 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "f1pred"
 version = "1.0.0"
 description = "Pre-race win probabilities for Formula 1 Grands Prix, built on FastF1"
-requires-python = ">=3.10"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -27,6 +30,8 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+# UP017 only swaps timezone.utc for the newer spelling, datetime.UTC.
+ignore = ["UP017"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["f1pred", "synthetic"]
