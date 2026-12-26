@@ -255,3 +255,20 @@ def test_results_table_handles_a_perfect_pole_record(features):
                               ev.FORM: baselines.form_leader(val).assign(
                                   won=winners_from_pole["won"])})
     assert table.loc[0, "Hits when pole lost"] == "0 of 0"
+
+
+def test_result_tables_fill_the_readme_and_the_report(tmp_path, monkeypatch):
+    from f1pred import evaluate
+
+    block = "<!-- {0}:start -->\nold\n<!-- {0}:end -->\n"
+    (tmp_path / "docs").mkdir()
+    readme, report = tmp_path / "README.md", tmp_path / "docs" / "report.md"
+    readme.write_text(block.format("shared"))
+    report.write_text(block.format("shared") + block.format("detail"))
+    monkeypatch.setattr(evaluate, "ROOT", tmp_path)
+
+    evaluate.update_readme({"shared": "new", "detail": "more"})
+
+    filled = "<!-- {0}:start -->\n{1}\n<!-- {0}:end -->\n"
+    assert readme.read_text() == filled.format("shared", "new")
+    assert report.read_text() == filled.format("shared", "new") + filled.format("detail", "more")

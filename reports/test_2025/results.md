@@ -62,9 +62,3 @@ Log loss against the grid-only logistic regression: -0.0090 (-9.2%; 95% CI -0.02
 | 14 | Hungarian | LEC (P1) | NOR (P3) | Safety car or strategy | Leclerc led 28 laps on a two-stop and faded to 4th; Norris, 5th after lap 1, won with a single stop on lap 31. |
 | 16 | Italian | NOR (P2) | VER (P1) | Pace misread | Picked Norris from 2nd on form over pole sitter Verstappen, who led 42 of 53 laps and won. |
 | 22 | Las Vegas | NOR (P1) | VER (P2) | Race incident | Ran wide at turn 1 and fell from pole to 3rd on lap 1; Verstappen led all 50 laps. Both McLarens were later disqualified. |
-
-## resume_bullets
-
-- Built a FastF1 data pipeline ingesting practice, qualifying, sprint and race data for 152 races (2019-2025), engineering 19 pre-race features (14 in the final model) including long-run practice pace, qualifying gap and rolling driver/team form
-- Trained an XGBoost win-probability model with season-by-season walk-forward validation and automated leakage tests ensuring only pre-race information
-- On 24 held-out 2025 races, matched a pole-sitter baseline within noise (15 winners vs 16), ranked the winner in its top three every time and called 2 of the 8 won from off pole; 9% lower log loss than a grid-only model (23% on 68 validation races)

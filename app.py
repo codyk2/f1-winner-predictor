@@ -125,4 +125,4 @@ right.dataframe(
                    "Finish": st.column_config.TextColumn(width="small")})
 
 st.caption("Features use practice, qualifying, the sprint, the starting grid and earlier races "
-           "only. Source: FastF1. See the README for validation and the full results table.")
+           "only. Source: FastF1. See docs/report.md for validation and the full results.")

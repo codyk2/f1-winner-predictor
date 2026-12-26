@@ -38,7 +38,7 @@ from f1pred.config import (
     VALIDATION_FOLDS,
     load_frozen,
 )
-from f1pred.features import FEATURES, load_features
+from f1pred.features import load_features
 from f1pred.intervals import paired_difference, wilson
 from f1pred.metrics import (
     bootstrap_log_loss_diff,
@@ -111,13 +111,14 @@ def inject(readme: str, name: str, content: str) -> str:
 
 
 def update_readme(blocks: dict[str, str]) -> None:
-    path = ROOT / "README.md"
-    if not path.exists():
-        return
-    text = path.read_text()
-    for name, content in blocks.items():
-        text = inject(text, name, content)
-    path.write_text(text)
+    """Fill each named block wherever it appears: the README, the full report, or both."""
+    for path in (ROOT / "README.md", ROOT / "docs" / "report.md"):
+        if not path.exists():
+            continue
+        text = path.read_text()
+        for name, content in blocks.items():
+            text = inject(text, name, content)
+        path.write_text(text)
 
 
 def _git(*args: str) -> subprocess.CompletedProcess:
@@ -364,30 +365,6 @@ def per_race_table(preds: dict[str, pd.DataFrame], contrib: pd.DataFrame) -> pd.
     return out
 
 
-def resume_bullets(metrics: dict) -> str:
-    m, pole = metrics["models"][MODEL_NAME], metrics["models"][POLE]
-    races, lost = m["races"], m["pole_lost_races"]
-    x, pole_x = round(m["winner_hit"] * races), round(pole["winner_hit"] * races)
-    y = round(m["hit_when_pole_lost"] * lost)
-    rel = -metrics["log_loss_vs_logreg"]["relative"]
-    n_used = len(load_frozen()["features"])
-    line = (f"Picked the winner in {x} of {races} held-out 2025 races vs {pole_x} for a "
-            f"pole-sitter baseline" if x > pole_x else
-            f"On {races} held-out 2025 races, matched a pole-sitter baseline within noise "
-            f"({x} winners vs {pole_x}), ranked the winner in its top three every time and "
-            f"called {y} of the {lost} won from off pole; {rel:.0%} lower log loss than a "
-            f"grid-only model (23% on 68 validation races)")
-    return "\n".join([
-        f"- Built a FastF1 data pipeline ingesting practice, qualifying, sprint and race data "
-        f"for 152 races (2019-2025), engineering {len(FEATURES)} pre-race features "
-        f"({n_used} in the final model) including long-run practice pace, qualifying gap and "
-        f"rolling driver/team form",
-        "- Trained an XGBoost win-probability model with season-by-season walk-forward "
-        "validation and automated leakage tests ensuring only pre-race information",
-        f"- {line}",
-    ])
-
-
 def report() -> None:
     """Re-render the 2025 tables and figures from what the locked run saved."""
     if not (TEST_DIR / "metrics.json").exists():
@@ -440,10 +417,8 @@ def report() -> None:
         "miss_causes": md_table(cause_view),
         "miss_table": md_table(miss_view),
     }
-    bullets = resume_bullets(metrics)
     (TEST_DIR / "results.md").write_text(
-        "\n\n".join(f"## {k}\n\n{v}" for k, v in sections.items())
-        + "\n\n## resume_bullets\n\n" + bullets + "\n")
+        "\n\n".join(f"## {k}\n\n{v}" for k, v in sections.items()) + "\n")
     update_readme(sections)
 
     top = [FEATURE_LABELS[f] for f in importance.sort_values(ascending=False).index[:2]]
@@ -459,7 +434,6 @@ def report() -> None:
     print(md_table(results), "\n")
     print(notes, "\n")
     print(md_table(view), "\n")
-    print(bullets)
 
 
 def main() -> None:
